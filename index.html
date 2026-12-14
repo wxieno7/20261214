@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>真假訊息大偵探：六年級網路查證特訓班</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --primary: #1E3A8A;
+      --secondary: #0D9488;
+      --accent: #F59E0B;
+      --bg: #F8FAFC;
+    }
+    body {
+      background-color: var(--bg);
+      color: #1E293B;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.65;
+    }
+    .touch-target {
+      min-height: 48px;
+      min-width: 48px;
+    }
+    .hotspot-btn {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .hotspot-btn:hover, .hotspot-btn:focus {
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-[#1E3A8A] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-[840px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <button onclick="goHome()" class="flex items-center gap-2 text-left touch-target focus:outline-none focus:ring-2 focus:ring-amber-400 rounded-lg px-1" aria-label="回到首頁">
+        <span class="text-2xl" aria-hidden="true">🕵️</span>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">真假訊息大偵探</h1>
+          <p class="text-xs text-blue-200">六年級網路查證特訓班（60分鐘）</p>
+        </div>
+      </button>
+
+      <!-- Progress Dots -->
+      <nav aria-label="關卡進度" class="flex items-center gap-1.5 sm:gap-2">
+        <div id="progress-dots" class="flex items-center gap-1.5"></div>
+      </nav>
+
+      <!-- Toolbox Button -->
+      <button onclick="toggleToolbox(true)" class="touch-target bg-[#F59E0B] hover:bg-amber-600 text-slate-950 font-bold text-sm px-3 py-2 rounded-xl shadow flex items-center gap-1.5 transition" aria-label="開啟偵探工具箱">
+        <span aria-hidden="true">🧰</span>
+        <span>偵探工具箱</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main id="app-container" class="flex-1 max-w-[840px] w-full mx-auto px-4 py-6">
+    <!-- Dynamic View Injected Here -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-100 border-t border-slate-200 py-4 px-4 text-center text-sm text-slate-600">
+    <div class="max-w-[840px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p>國小六年級資訊素養自學教材｜支援手機、平板、電腦</p>
+      <button onclick="resetProgress()" class="text-slate-500 hover:text-red-600 underline text-xs py-2 px-3">
+        重置所有學習進度
+      </button>
+    </div>
+  </footer>
+
+  <!-- Detective Toolbox Modal -->
+  <div id="toolbox-modal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50" role="dialog" aria-modal="true" aria-labelledby="toolbox-title">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border-2 border-[#1E3A8A] max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-3 mb-4">
+        <h2 id="toolbox-title" class="text-xl font-bold text-[#1E3A8A] flex items-center gap-2">
+          <span>🧰</span> 偵探隨身工具箱：查證口訣
+        </h2>
+        <button onclick="toggleToolbox(false)" class="touch-target rounded-lg bg-slate-100 hover:bg-slate-200 px-3 font-bold text-slate-700" aria-label="關閉工具箱">✕</button>
+      </div>
+      <div class="space-y-4 text-base">
+        <div class="p-3.5 bg-blue-50 rounded-xl border border-blue-200">
+          <h3 class="font-bold text-[#1E3A8A]">🔍 口訣一：看標題，先冷靜</h3>
+          <p class="text-slate-700 text-sm mt-1">充滿驚嘆號、「緊急擴散」、「不轉傳會後悔」的標題，多半是騙點擊的標題黨。</p>
+        </div>
+        <div class="p-3.5 bg-teal-50 rounded-xl border border-teal-200">
+          <h3 class="font-bold text-[#0D9488]">🌐 口訣二：查來源，看網域</h3>
+          <p class="text-slate-700 text-sm mt-1"><code class="bg-white px-1 rounded">.gov.tw</code> 是政府機關、<code class="bg-white px-1 rounded">.edu.tw</code> 是教育機構；<code class="bg-white px-1 rounded">.com</code> 任何人都能申請，要小心查證。</p>
+        </div>
+        <div class="p-3.5 bg-amber-50 rounded-xl border border-amber-200">
+          <h3 class="font-bold text-amber-800">📸 口訣三：驗影像，找破綻</h3>
+          <p class="text-slate-700 text-sm mt-1">留意照片招牌文字、季節穿著、人物手指與光影，防止「舊圖新用」與「AI 合成」。</p>
+        </div>
+        <div class="p-3.5 bg-slate-100 rounded-xl border border-slate-300">
+          <h3 class="font-bold text-slate-800">🚦 口訣四：三步驟交叉查證</h3>
+          <p class="text-slate-700 text-sm mt-1">1. 抓關鍵字搜尋 → 2. 比對至少 2 個可信新聞或官網 → 3. 查詢「台灣事實查核中心」或「MyGoPen」。不確定就先踩煞車不轉傳！</p>
+        </div>
+      </div>
+      <button onclick="toggleToolbox(false)" class="mt-6 w-full touch-target bg-[#1E3A8A] text-white font-bold rounded-xl py-3 hover:bg-blue-900">
+        我知道了，繼續挑戰
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'detective_grade6_progress_v1';
+    let state = {
+      currentView: 'home',
+      completedLevels: [],
+      level3Found: [],
+      level2Matches: { s1: '', s2: '', s3: '' },
+      selectedLeft: null,
+      cardData: {
+        nickname: '',
+        clues: [],
+        action: '',
+        reminder: ''
+      }
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn('無法讀取本機進度', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('無法儲存本機進度', e);
+      }
+      renderProgressDots();
+    }
+
+    function resetProgress() {
+      if (confirm('確定要清除所有關卡進度與徽章，重新開始特訓嗎？')) {
+        localStorage.removeItem(STORAGE_KEY);
+        state = {
+          currentView: 'home',
+          completedLevels: [],
+          level3Found: [],
+          level2Matches: { s1: '', s2: '', s3: '' },
+          selectedLeft: null,
+          cardData: { nickname: '', clues: [], action: '', reminder: '' }
+        };
+        render();
+      }
+    }
+
+    function toggleToolbox(show) {
+      const modal = document.getElementById('toolbox-modal');
+      if (show) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function goHome() {
+      state.currentView = 'home';
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToView(viewName) {
+      state.currentView = viewName;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function markLevelComplete(lvl) {
+      if (!state.completedLevels.includes(lvl)) {
+        state.completedLevels.push(lvl);
+      }
+      saveState();
+    }
+
+    function isUnlocked(lvl) {
+      if (lvl === 1) return true;
+      if (lvl === 'final') return state.completedLevels.length >= 5;
+      return state.completedLevels.includes(lvl - 1) || state.completedLevels.includes(lvl);
+    }
+
+    function renderProgressDots() {
+      const container = document.getElementById('progress-dots');
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        const done = state.completedLevels.includes(i);
+        const active = state.currentView === `level${i}`;
+        const unlocked = isUnlocked(i);
+        let bgClass = 'bg-blue-950/60 text-blue-300 border-blue-700';
+        if (done) bgClass = 'bg-[#0D9488] text-white border-teal-300';
+        if (active) bgClass = 'bg-[#F59E0B] text-slate-950 border-white font-bold ring-2 ring-amber-300';
+
+        html += `
+          <button
+            onclick="${unlocked ? `goToView('level${i}')` : ''}"
+            ${!unlocked ? 'disabled' : ''}
+            class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border text-xs sm:text-sm flex items-center justify-center transition ${bgClass} ${unlocked ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed'}"
+            aria-label="第 ${i} 關 ${done ? '(已通關)' : unlocked ? '(可進入)' : '(未解鎖)'}"
+            title="第 ${i} 關"
+          >
+            ${done ? '✓' : i}
+          </button>
+        `;
+      }
+      const finalUnlocked = isUnlocked('final');
+      const finalActive = state.currentView === 'final';
+      html += `
+        <button
+          onclick="${finalUnlocked ? `goToView('final')` : ''}"
+          ${!finalUnlocked ? 'disabled' : ''}
+          class="px-2.5 h-8 sm:h-9 rounded-full border text-xs font-bold flex items-center justify-center transition ${
+            finalActive
+              ? 'bg-[#F59E0B] text-slate-950 border-white'
+              : finalUnlocked
+              ? 'bg-emerald-600 text-white border-emerald-300 cursor-pointer'
+              : 'bg-blue-950/60 text-blue-300 border-blue-700 opacity-50 cursor-not-allowed'
+          }"
+          aria-label="最後總任務"
+        >
+          🏆 總任務
+        </button>
+      `;
+      container.innerHTML = html;
+    }
+
+    function render() {
+      renderProgressDots();
+      const app = document.getElementById('app-container');
+      switch (state.currentView) {
+        case 'home':
+          app.innerHTML = renderHome();
+          break;
+        case 'level1':
+          app.innerHTML = renderLevel1();
+          break;
+        case 'level2':
+          app.innerHTML = renderLevel2();
+          break;
+        case 'level3':
+          app.innerHTML = renderLevel3();
+          break;
+        case 'level4':
+          app.innerHTML = renderLevel4();
+          break;
+        case 'level5':
+          app.innerHTML = renderLevel5();
+          break;
+        case 'final':
+          app.innerHTML = renderFinal();
+          setTimeout(drawCertificatePreview, 50);
+          break;
+      }
+    }
+
+    function feedbackBox(type, title, message) {
+      if (type === 'success') {
+        return `
+          <div class="mt-4 p-4 rounded-xl bg-teal-50 border-2 border-[#0D9488] text-slate-900 flex items-start gap-3" role="status">
+            <span class="text-2xl shrink-0" aria-hidden="true">✔</span>
+            <div>
+              <div class="font-bold text-[#0D9488]">${title}</div>
+              <p class="text-sm sm:text-base mt-1">${message}</p>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="mt-4 p-4 rounded-xl bg-amber-50 border-2 border-[#F59E0B] text-slate-900 flex items-start gap-3" role="alert">
+          <span class="text-2xl shrink-0" aria-hidden="true">💡</span>
+          <div>
+            <div class="font-bold text-amber-900">${title}</div>
+            <p class="text-sm sm:text-base mt-1">${message}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== 首頁 ====================
+    function renderHome() {
+      const completedCount = state.completedLevels.length;
+      return `
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-gradient-to-r from-[#1E3A8A] to-[#0D9488] p-6 sm:p-8 text-white flex flex-col md:flex-row items-center gap-6">
+            <div class="flex-1 space-y-3">
+              <span class="inline-block bg-amber-400 text-slate-950 font-bold text-xs px-3 py-1 rounded-full">
+                國小六年級資訊素養自學網站
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold leading-snug">
+                真假訊息大偵探：<br/>六年級網路查證特訓班
+              </h2>
+              <p class="text-blue-100 text-base">
+                每天滑手機、看影片、收訊息，你看到的都是真的嗎？歡迎加入偵探特訓班！
+              </p>
+            </div>
+            <div class="w-44 sm:w-52 shrink-0" aria-hidden="true">
+              <svg viewBox="0 0 220 180" class="w-full h-auto drop-shadow-lg">
+                <rect x="20" y="20" width="120" height="145" rx="16" fill="#F8FAFC" stroke="#94A3B8" stroke-width="4"/>
+                <rect x="35" y="38" width="90" height="16" rx="4" fill="#EF4444"/>
+                <text x="42" y="50" fill="white" font-size="10" font-weight="bold">震驚！快轉傳！</text>
+                <rect x="35" y="64" width="90" height="10" rx="4" fill="#CBD5E1"/>
+                <rect x="35" y="82" width="75" height="10" rx="4" fill="#CBD5E1"/>
+                <rect x="35" y="100" width="85" height="10" rx="4" fill="#CBD5E1"/>
+                <circle cx="135" cy="95" r="42" fill="#FEF3C7" fill-opacity="0.85" stroke="#F59E0B" stroke-width="8"/>
+                <path d="M120 95 L132 107 L154 83" stroke="#0D9488" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="166" y1="126" x2="198" y2="158" stroke="#1E293B" stroke-width="12" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-6">
+            <div class="bg-slate-50 border-l-4 border-[#F59E0B] p-4 rounded-r-xl space-y-2">
+              <p>
+                標題寫著「震驚！喝水也會中毒？」、「轉傳這則訊息就能免費領貼圖！」——這些到底是好心提醒，還是騙人的假消息？
+              </p>
+              <p>
+                接下來的 <strong>60 分鐘</strong>，你將挑戰 <strong>5 道偵探關卡</strong>，學會看穿網路謠言的破綻。完成所有特訓並產出「網路訊息查證小卡」後，就能獲得專屬的<strong>「認證小偵探徽章」</strong>！
+              </p>
+            </div>
+
+            <div>
+              <h3 class="font-bold text-lg text-[#1E3A8A] mb-3">🗺️ 特訓關卡地圖（共 60 分鐘）</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${[
+                  { id: 1, title: '第 1 關：標題黨大解密', time: '10 分鐘', desc: '辨識誇大、製造恐慌的標題陷阱' },
+                  { id: 2, title: '第 2 關：誰說的才算數？', time: '10 分鐘', desc: '看懂 .gov.tw 與 .com 網域可信度' },
+                  { id: 3, title: '第 3 關：照片與影片會說謊？', time: '12 分鐘', desc: '抓出舊圖新用與 AI 合成破綻' },
+                  { id: 4, title: '第 4 關：三步驟交叉查證術', time: '13 分鐘', desc: '練習關鍵字搜尋與查核平台比對' },
+                  { id: 5, title: '第 5 關：轉傳前的最後煞車', time: '10 分鐘', desc: '不確定不轉傳，善意提醒親友' },
+                  { id: 'final', title: '🏆 總任務：製作查證小卡', time: '5 分鐘', desc: '實戰演練並下載專屬小偵探徽章' }
+                ].map(item => {
+                  const done = item.id === 'final' ? false : state.completedLevels.includes(item.id);
+                  return `
+                    <div class="p-3.5 rounded-xl border ${done ? 'bg-teal-50 border-teal-300' : 'bg-white border-slate-200'} flex items-start justify-between gap-2">
+                      <div>
+                        <div class="font-bold text-slate-900 text-base">${item.title}</div>
+                        <div class="text-sm text-slate-600">${item.desc}</div>
+                      </div>
+                      <span class="shrink-0 text-xs font-semibold px-2 py-1 rounded bg-slate-100 text-slate-700">
+                        ${done ? '✔ 已通關' : item.time}
+                      </span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="text-sm text-slate-600">
+                目前進度：已完成 <strong>${completedCount} / 5</strong> 關
+              </div>
+              <button onclick="goToView('level1')" class="w-full sm:w-auto touch-target bg-[#1E3A8A] hover:bg-blue-900 text-white font-bold text-lg px-8 py-3.5 rounded-xl shadow-md transition">
+                ${completedCount > 0 ? '繼續特訓（前往第 1 關）→' : '開始特訓（進入第 1 關）→'}
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // ==================== 第 1 關：標題黨大解密 ====================
+    function renderLevel1() {
+      const passed = state.completedLevels.includes(1);
+      return `
+        <article class="space-y-6">
+          <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+              <span class="bg-blue-100 text-[#1E3A8A] font-bold text-sm px-3 py-1 rounded-full">第 1 關 / 共 5 關</span>
+              <span class="text-sm text-slate-500">⏱ 預計學習時間：10 分鐘</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-[#1E3A8A]">第 1 關：標題黨大解密</h2>
+
+            <p>
+              網路上很多文章為了吸引大家點擊，會故意寫出非常誇張的標題，這就叫做<strong>「標題黨」</strong>。標題黨通常有這 <strong>3 個線索</strong>：
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="p-4 rounded-xl bg-red-50 border border-red-200">
+                <div class="font-bold text-red-800">1. 驚嘆號與情緒字眼</div>
+                <p class="text-sm text-slate-700 mt-1">例如「太可怕了！」、「千萬別吃！」、「不看後悔一輩子！」。</p>
+              </div>
+              <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                <div class="font-bold text-amber-900">2. 製造緊急感或恐慌</div>
+                <p class="text-sm text-slate-700 mt-1">例如「明天開始就要罰錢了！」、「再不轉傳帳號會被刪除！」。</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-bold text-slate-800">3. 標題與內容不符</div>
+                <p class="text-sm text-slate-700 mt-1">標題寫得很嚴重，點進去卻只是廣告或沒有證據的猜測。</p>
+              </div>
+            </div>
+
+            <div class="p-3.5 bg-blue-50 rounded-xl text-[#1E3A8A] font-semibold">
+              💡 偵探口訣：看到越激動的標題，心情越要冷靜！
+            </div>
+
+            <!-- 即時檢核題 -->
+            <div class="pt-4 border-t border-slate-200">
+              <h3 class="font-bold text-lg text-slate-900 mb-2">📝 即時檢核題</h3>
+              <p class="bg-slate-100 p-4 rounded-xl text-base mb-4">
+                小宇在通訊軟體收到一則訊息：「【緊急擴散】明天起超商全面停賣鮮奶！不轉傳給 10 個人就會被罰款，快轉！」請問這則訊息符合哪一項「標題黨」特徵？
+              </p>
+
+              <div class="space-y-2.5">
+                <button onclick="checkLevel1('A')" class="w-full text-left touch-target p-4 rounded-xl border-2 border-slate-200 hover:border-[#1E3A8A] bg-white transition">
+                  <strong>A.</strong> 引用了政府官方統計數據
+                </button>
+                <button onclick="checkLevel1('B')" class="w-full text-left touch-target p-4 rounded-xl border-2 border-slate-200 hover:border-[#1E3A8A] bg-white transition">
+                  <strong>B.</strong> 製造緊急感與恐慌情緒，強迫他人轉傳
+                </button>
+                <button onclick="checkLevel1('C')" class="w-full text-left touch-target p-4 rounded-xl border-2 border-slate-200 hover:border-[#1E3A8A] bg-white transition">
+                  <strong>C.</strong> 客觀說明鮮奶的營養成分
+                </button>
+              </div>
+
+              <div id="l1-feedback">
+                ${passed ? feedbackBox('success', '答對了！已通關', '太棒了！你一眼就看穿了「緊急擴散」和「製造恐慌」的陷阱，這是典型騙人轉傳的標題黨手法！') : ''}
+              </div>
+            </div>
+
+            <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
+              <button onclick="goHome()" class="touch-target px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">
+                ← 回首頁
+              </button>
+              <button id="l1-next-btn" onclick="goToView('level2')" ${!passed ? 'disabled' : ''} class="touch-target px-6 py-3 rounded-xl font-bold text-white transition ${passed ? 'bg-[#0D9488] hover:bg-teal-700 cursor-pointer' : 'bg-slate-300 cursor-not-allowed'}">
+                前往第 2 關 →
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function checkLevel1(choice) {
+      const fb = document.getElementById('l1-feedback');
+      const nextBtn = document.getElementById('l1-next-btn');
+      if (choice === 'B') {
+        markLevelComplete(1);
+        fb.innerHTML = feedbackBox('success', '答對了！', '太棒了！你一眼就看穿了「緊急擴散」和「製造恐慌」的陷阱，這是典型騙人轉傳的標題黨手法！');
+        nextBtn.disabled = false;
+        nextBtn.className = 'touch-target px-6 py-3 rounded-xl font-bold text-white transition bg-[#0D9488] hover:bg-teal-700 cursor-pointer';
+      } else {
+        fb.innerHTML = feedbackBox('hint', '再想想看！', '再仔細看一次訊息開頭的「【緊急擴散】」和最後一句「不轉傳就會被罰款」，這讓人感覺冷靜還是緊張呢？再試一次！');
+      }
+    }
+
+    // ==================== 第 2 關：誰說的才算數？ ====================
+    function renderLevel2() {
+      const passed = state.completedLevels.includes(2);
+      const m = state.level2Matches;
+      const items = [
+        { id: 's1', url: 'https://www.moe.gov.tw' },
+        { id: 's2', url: 'https://www.ntu.edu.tw' },
+        { id: 's3', url: 'https://www.super-news-888.com' }
+      ];
+      const categories = [
+        { key: 'gov', label: '台灣政府機關' },
+        { key: 'edu', label: '大專院校或教育機構' },
+        { key: 'com', label: '一般商業或個人網站（需謹慎查證）' }
+      ];
+
+      return `
+        <article class="space-y-6">
+          <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+              <span class="bg-blue-100 text-[#1E3A8A] font-bold text-sm px-3 py-1 rounded-full">第 2 關 / 共 5 關</span>
+              <span class="text-sm text-slate-500">⏱ 預計學習時間：10 分鐘</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-[#1E3A8A]">第 2 關：誰說的才算數？</h2>
+
+            <p>
+              聽到一件事，要先問：「這是誰說的？」在網路上查證來源，請檢查作者身分與<strong>網址結尾（網域）</strong>：
+            </p>
+            <ul class="list-disc pl-6 space-y-1.5 text-slate-700">
+              <li><strong>.gov.tw</strong>：代表台灣政府機關（例如教育部、衛福部），可信度高。</li>
+              <li><strong>.edu.tw</strong>：代表學校或教育機構。</li>
+              <li><strong>.org / .org.tw</strong>：代表非營利組織。</li>
+              <li><strong>.com</strong>：代表商業網站或一般個人網站，任何人都能申請，需要進一步查證；也要小心假冒網站故意拼錯一兩個字母。</li>
+            </ul>
+
+            <!-- 即時檢核題（點擊配對，支援手機與平板） -->
+            <div class="pt-4 border-t border-slate-200">
+              <h3 class="font-bold text-lg text-slate-900 mb-2">📝 即時檢核題：網址分類配對</h3>
+              <p class="text-sm text-slate-600 mb-4">
+                操作方式：先點選左側一個「網址」，再點選右側對應的「機構類型」完成配對。
+              </p>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-2.5">
+                  <div class="text-sm font-bold text-slate-500">1. 點選網址</div>
+                  ${items.map(it => {
+                    const selected = state.selectedLeft === it.id;
+                    const matchedKey = m[it.id];
+                    const matchedLabel = categories.find(c => c.key === matchedKey)?.label || '尚未配對';
+                    return `
+                      <button
+                        onclick="selectLeftUrl('${it.id}')"
+                        class="w-full text-left touch-target p-3.5 rounded-xl border-2 transition ${
+                          selected ? 'border-[#F59E0B] bg-amber-50 ring-2 ring-amber-200' : 'border-slate-200 bg-white hover:border-[#1E3A8A]'
+                        }"
+                      >
+                        <div class="font-mono text-sm sm:text-base font-bold text-[#1E3A8A] break-all">${it.url}</div>
+                        <div class="text-xs text-teal-700 mt-1">目前配對：${matchedLabel}</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <div class="space-y-2.5">
+                  <div class="text-sm font-bold text-slate-500">2. 點選對應類型</div>
+                  ${categories.map(cat => `
+                    <button
+                      onclick="matchCategory('${cat.key}')"
+                      class="w-full text-left touch-target p-4 rounded-xl border-2 border-slate-200 hover:border-[#0D9488] bg-slate-50 hover:bg-teal-50 font-semibold transition"
+                    >
+                      ${cat.label}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <button onclick="checkLevel2()" class="mt-4 touch-target bg-[#1E3A8A] hover:bg-blue-900 text-white font-bold px-6 py-2.5 rounded-xl">
+                送出配對檢查
+              </button>
+
+              <div id="l2-feedback">
+                ${passed ? feedbackBox('success', '答對了！已通關', '完全正確！學會看網址結尾（網域），就能先幫訊息的可信度做好第一道把關。') : ''}
+              </div>
+            </div>
+
+            <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
+              <button onclick="goToView('level1')" class="touch-target px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">
+                ← 上一關
+              </button>
+              <button id="l2-next-btn" onclick="goToView('level3')" ${!passed ? 'disabled' : ''} class="touch-target px-6 py-3 rounded-xl font-bold text-white transition ${passed ? 'bg-[#0D9488] hover:bg-teal-700 cursor-pointer' : 'bg-slate-300 cursor-not-allowed'}">
+                前往第 3 關 →
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function selectLeftUrl(id) {
+      state.selectedLeft = id;
+      saveState();
+      render();
+    }
+
+    function matchCategory(catKey) {
+      if (!state.selectedLeft) {
+        alert('請先點選左側的一個網址，再點選右側的機構類型喔！');
+        return;
+      }
+      state.level2Matches[state.selectedLeft] = catKey;
+      state.selectedLeft = null;
+      saveState();
+      render();
+    }
+
+    function checkLevel2() {
+      const m = state.level2Matches;
+      const fb = document.getElementById('l2-feedback');
+      const nextBtn = document.getElementById('l2-next-btn');
+      if (m.s1 === 'gov' && m.s2 === 'edu' && m.s3 === 'com') {
+        markLevelComplete(2);
+        fb.innerHTML = feedbackBox('success', '答對了！', '完全正確！學會看網址結尾（網域），就能先幫訊息的可信度做好第一道把關。');
+        nextBtn.disabled = false;
+        nextBtn.className = 'touch-target px-6 py-3 rounded-xl font-bold text-white transition bg-[#0D9488] hover:bg-teal-700 cursor-pointer';
+      } else {
+        fb.innerHTML = feedbackBox('hint', '差一點就對了！', '小提示：gov 是英文 government（政府）的縮寫，edu 是 education（教育）的縮寫。對照這兩個線索再重新配對看看！');
+      }
+    }
+
+    // ==================== 第 3 關：照片與影片會說謊？ ====================
+    function renderLevel3() {
+      const passed = state.completedLevels.includes(3);
+      const found = state.level3Found;
+
+      return `
+        <article class="space-y-6">
+          <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+              <span class="bg-blue-100 text-[#1E3A8A] font-bold text-sm px-3 py-1 rounded-full">第 3 關 / 共 5 關</span>
+              <span class="text-sm text-slate-500">⏱ 預計學習時間：12 分鐘</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-[#1E3A8A]">第 3 關：照片與影片會說謊？</h2>
+
+            <p>
+              在網路上，圖片和影片也可能是假的！常見手法有<strong>「舊圖新用（移花接木）」</strong>（拿別地或過去的照片冒充當下事件）與<strong>「AI 合成變造」</strong>。觀察招牌文字、季節穿著、人物手指與光影就能找出破綻。
+            </p>
+
+            <!-- 即時檢核題：圖片熱區找碴 -->
+            <div class="pt-4 border-t border-slate-200">
+              <h3 class="font-bold text-lg text-slate-900 mb-2">📝 即時檢核題：找出可疑破綻（請點選 2 個破綻）</h3>
+              <p class="text-sm text-slate-600 mb-3">
+                網路流傳一張「昨天台北街頭下大雪」的照片，請在下方圖片中點擊 <strong>2 個</strong> 不合理的地方（已找到 <strong>${found.length} / 2</strong>）：
+              </p>
+
+              <div class="relative rounded-xl overflow-hidden border-2 border-slate-300 bg-sky-100 select-none">
+                <svg viewBox="0 0 600 320" class="w-full h-auto block" role="img" aria-label="模擬雪地街景圖片，包含招牌與路人細節">
+                  <!-- 雪地與天空 -->
+                  <rect width="600" height="230" fill="#DBEAFE"/>
+                  <rect y="230" width="600" height="90" fill="#F8FAFC"/>
+                  <circle cx="520" cy="60" r="24" fill="#FDE047"/>
+
+                  <!-- 破綻 1：外國地名與簡體招牌 -->
+                  <g onclick="clickHotspot('sign')" class="cursor-pointer hotspot-btn" tabindex="0" role="button" aria-label="檢查商店招牌">
+                    <rect x="60" y="70" width="210" height="65" rx="8" fill="#1E293B" stroke="#F59E0B" stroke-width="3"/>
+                    <text x="165" y="100" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="bold">莫斯科购物中心</text>
+                    <text x="165" y="122" text-anchor="middle" fill="#93C5FD" font-size="12">MOSCOW CENTER</text>
+                  </g>
+
+                  <!-- 正常背景樹 -->
+                  <polygon points="430,110 390,230 470,230" fill="#475569"/>
+
+                  <!-- 破綻 2：雪地穿短袖且手指異常 -->
+                  <g onclick="clickHotspot('person')" class="cursor-pointer hotspot-btn" tabindex="0" role="button" aria-label="檢查雪地中的路人">
+                    <!-- 頭 -->
+                    <circle cx="240" cy="185" r="22" fill="#FDBA74"/>
+                    <!-- 短袖上衣 -->
+                    <rect x="218" y="208" width="44" height="52" rx="6" fill="#38BDF8"/>
+                    <!-- 伸出的手與異常手指 -->
+                    <line x1="262" y1="220" x2="305" y2="205" stroke="#FDBA74" stroke-width="10" stroke-linecap="round"/>
+                    <circle cx="312" cy="202" r="4" fill="#EF4444"/>
+                    <circle cx="318" cy="210" r="4" fill="#EF4444"/>
+                    <circle cx="310" cy="216" r="4" fill="#EF4444"/>
+                    <!-- 短褲與腿 -->
+                    <rect x="220" y="260" width="40" height="22" fill="#1E3A8A"/>
+                    <line x1="230" y1="282" x2="230" y2="308" stroke="#FDBA74" stroke-width="8"/>
+                    <line x1="250" y1="282" x2="250" y2="308" stroke="#FDBA74" stroke-width="8"/>
+                  </g>
+
+                  <!-- 正常雪地區域（點此觸發提示） -->
+                  <rect x="480" y="245" width="95" height="55" fill="#F8FAFC" fill-opacity="0.01" class="cursor-pointer" onclick="clickHotspot('normal')"/>
+                </svg>
+              </div>
+
+              <div class="mt-3 flex flex-wrap gap-2 text-sm">
+                <span class="px-3 py-1 rounded-full ${found.includes('sign') ? 'bg-teal-100 text-teal-900 font-bold' : 'bg-slate-100 text-slate-600'}">
+                  ${found.includes('sign') ? '✔ 已找到：招牌地名與文字異常' : '？ 破綻 1 尚未找到'}
+                </span>
+                <span class="px-3 py-1 rounded-full ${found.includes('person') ? 'bg-teal-100 text-teal-900 font-bold' : 'bg-slate-100 text-slate-600'}">
+                  ${found.includes('person') ? '✔ 已找到：雪地穿短袖與手部細節異常' : '？ 破綻 2 尚未找到'}
+                </span>
+              </div>
+
+              <div id="l3-feedback">
+                ${passed ? feedbackBox('success', '答對了！已通關', '好眼力！你成功抓出了地點破綻與 AI 繪圖的細節異常，沒有被假照片騙倒！') : ''}
+              </div>
+            </div>
+
+            <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
+              <button onclick="goToView('level2')" class="touch-target px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">
+                ← 上一關
+              </button>
+              <button id="l3-next-btn" onclick="goToView('level4')" ${!passed ? 'disabled' : ''} class="touch-target px-6 py-3 rounded-xl font-bold text-white transition ${passed ? 'bg-[#0D9488] hover:bg-teal-700 cursor-pointer' : 'bg-slate-300 cursor-not-allowed'}">
+                前往第 4 關 →
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function clickHotspot(spot) {
+      if (spot === 'normal') {
+        document.getElementById('l3-feedback').innerHTML = feedbackBox(
+          'hint',
+          '這裡看起來很正常喔！',
+          '試著把目光移到「路人身上的穿著與手部」，或是「商店招牌上的文字」仔細瞧瞧！'
+        );
+        return;
+      }
+      if (!state.level3Found.includes(spot)) {
+        state.level3Found.push(spot);
+      }
+      if (state.level3Found.length >= 2) {
+        markLevelComplete(3);
+      }
+      saveState();
+      render();
+    }
+
+    // ==================== 第 4 關：三步驟交叉查證術 ====================
+    function renderLevel4() {
+      const passed = state.completedLevels.includes(4);
+      return `
+        <article class="space-y-6">
+          <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+              <span class="bg-blue-100 text-[#1E3A8A] font-bold text-sm px-3 py-1 rounded-full">第 4 關 / 共 5 關</span>
+              <span class="text-sm text-slate-500">⏱ 預計學習時間：13 分鐘</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-[#1E3A8A]">第 4 關：三步驟交叉查證術</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+                <div class="font-bold text-[#1E3A8A]">第一步：抓關鍵字</div>
+                <p class="text-sm text-slate-700 mt-1">挑出「事件＋地點＋核心名詞」搜尋，不要整段情緒文字複製貼上。</p>
+              </div>
+              <div class="p-4 rounded-xl bg-teal-50 border border-teal-200">
+                <div class="font-bold text-[#0D9488]">第二步：多方比對</div>
+                <p class="text-sm text-slate-700 mt-1">比對至少 2 個可信新聞媒體或政府官方網站是否一致。</p>
+              </div>
+              <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                <div class="font-bold text-amber-900">第三步：查核平台</div>
+                <p class="text-sm text-slate-700 mt-1">查詢「台灣事實查核中心」或「MyGoPen」是否已有查證報告。</p>
+              </div>
+            </div>
+
+            <!-- 即時檢核題（多選題） -->
+            <div class="pt-4 border-t border-slate-200">
+              <h3 class="font-bold text-lg text-slate-900 mb-2">📝 即時檢核題（複選，請勾選 2 個正確選項）</h3>
+              <p class="bg-slate-100 p-4 rounded-xl text-base mb-4">
+                阿姨傳來一段長文：「聽說吃某種神祕紫色水果可以讓近視 500 度在三天內完全恢復正常，某大醫院院長都在偷偷吃！」如果你想用搜尋引擎查證，應該輸入哪組<strong>關鍵字</strong>最有效？
+              </p>
+
+              <div class="space-y-2.5" id="l4-options">
+                <label class="flex items-start gap-3 touch-target p-4 rounded-xl border-2 border-slate-200 bg-white cursor-pointer">
+                  <input type="checkbox" value="A" class="mt-1 w-5 h-5" />
+                  <span><strong>A.</strong> 聽說吃某種神祕紫色水果可以讓近視500度在三天內完全恢復正常</span>
+                </label>
+                <label class="flex items-start gap-3 touch-target p-4 rounded-xl border-2 border-slate-200 bg-white cursor-pointer">
+                  <input type="checkbox" value="B" class="mt-1 w-5 h-5" />
+                  <span><strong>B.</strong> 紫色水果 近視 恢復 謠言</span>
+                </label>
+                <label class="flex items-start gap-3 touch-target p-4 rounded-xl border-2 border-slate-200 bg-white cursor-pointer">
+                  <input type="checkbox" value="C" class="mt-1 w-5 h-5" />
+                  <span><strong>C.</strong> 吃水果 治好近視 事實查核</span>
+                </label>
+                <label class="flex items-start gap-3 touch-target p-4 rounded-xl border-2 border-slate-200 bg-white cursor-pointer">
+                  <input type="checkbox" value="D" class="mt-1 w-5 h-5" />
+                  <span><strong>D.</strong> 某大醫院院長 偷偷吃</span>
+                </label>
+              </div>
+
+              <button onclick="checkLevel4()" class="mt-4 touch-target bg-[#1E3A8A] hover:bg-blue-900 text-white font-bold px-6 py-2.5 rounded-xl">
+                檢查關鍵字選擇
+              </button>
+
+              <div id="l4-feedback">
+                ${passed ? feedbackBox('success', '答對了！已通關', '精準命中！搜尋時去掉情緒形容詞，保留「核心名詞＋查證字眼」，就能最快找到醫師或事實查核中心的解答！') : ''}
+              </div>
+            </div>
+
+            <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
+              <button onclick="goToView('level3')" class="touch-target px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">
+                ← 上一關
+              </button>
+              <button id="l4-next-btn" onclick="goToView('level5')" ${!passed ? 'disabled' : ''} class="touch-target px-6 py-3 rounded-xl font-bold text-white transition ${passed ? 'bg-[#0D9488] hover:bg-teal-700 cursor-pointer' : 'bg-slate-300 cursor-not-allowed'}">
+                前往第 5 關 →
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function checkLevel4() {
+      const checked = Array.from(document.querySelectorAll('#l4-options input:checked')).map(el => el.value).sort();
+      const fb = document.getElementById('l4-feedback');
+      const nextBtn = document.getElementById('l4-next-btn');
+      if (checked.length === 2 && checked[0] === 'B' && checked[1] === 'C') {
+        markLevelComplete(4);
+        fb.innerHTML = feedbackBox('success', '答對了！', '精準命中！搜尋時去掉情緒形容詞，保留「核心名詞＋查證字眼」，就能最快找到醫師或事實查核中心的解答！');
+        nextBtn.disabled = false;
+        nextBtn.className = 'touch-target px-6 py-3 rounded-xl font-bold text-white transition bg-[#0D9488] hover:bg-teal-700 cursor-pointer';
+      } else {
+        fb.innerHTML = feedbackBox('hint', '再調整看看！', '如果輸入整段長句子，或輸入「某大醫院」這種沒有名字的詞，搜尋引擎會找不到重點喔！試著挑出最關鍵的疾病、食物與查證詞彙吧！');
+      }
+    }
+
+    // ==================== 第 5 關：轉傳前的最後煞車 ====================
+    function renderLevel5() {
+      const passed = state.completedLevels.includes(5);
+      return `
+        <article class="space-y-6">
+          <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+              <span class="bg-blue-100 text-[#1E3A8A] font-bold text-sm px-3 py-1 rounded-full">第 5 關 / 共 5 關</span>
+              <span class="text-sm text-slate-500">⏱ 預計學習時間：10 分鐘</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-[#1E3A8A]">第 5 關：轉傳前的最後煞車</h2>
+
+            <p>
+              轉傳未經證實的訊息，可能會造成大家恐慌。按下「分享」或「轉傳」前，先問自己 <strong>3 個問題</strong>：
+            </p>
+            <ol class="list-decimal pl-6 space-y-1.5 text-slate-700">
+              <li>這則訊息有明確的時間、地點和可靠來源嗎？</li>
+              <li>我已經用搜尋引擎確認過它是真的嗎？</li>
+              <li>轉傳出去對大家有幫助，還是只會製造緊張？</li>
+            </ol>
+            <div class="p-3.5 bg-teal-50 rounded-xl text-teal-900 font-semibold">
+              🚦 偵探守則：不確定就不轉傳！若家人傳了假訊息，用溫柔語氣附上查證連結提醒。
+            </div>
+
+            <!-- 即時檢核題 -->
+            <div class="pt-4 border-t border-slate-200">
+              <h3 class="font-bold text-lg text-slate-900 mb-2">📝 即時檢核題</h3>
+              <p class="bg-slate-100 p-4 rounded-xl text-base mb-4">
+                班級群組裡，有同學轉傳了一張「下週五全校停課一天」的截圖，但學校官網完全沒有公告。這時你應該怎麼做最恰當？
+              </p>
+
+              <div class="space-y-2.5">
+                <button onclick="checkLevel5('A')" class="w-full text-left touch-target p-4 rounded-xl border-2 border-slate-200 hover:border-[#1E3A8A] bg-white transition">
+                  <strong>A.</strong> 趕快轉傳到其他群組，讓大家開心一下
+                </button>
+                <button onclick="checkLevel5('B')" class="w-full text-left touch-target p-4 rounded-xl border-2 border-slate-200 hover:border-[#1E3A8A] bg-white transition">
+                  <strong>B.</strong> 先不轉傳，並到學校官網確認或向老師求證，再把正確消息告訴同學
+                </button>
+                <button onclick="checkLevel5('C')" class="w-full text-left touch-target p-4 rounded-xl border-2 border-slate-200 hover:border-[#1E3A8A] bg-white transition">
+                  <strong>C.</strong> 在群組大罵傳訊息的同學是騙子
+                </button>
+              </div>
+
+              <div id="l5-feedback">
+                ${passed ? feedbackBox('success', '答對了！已通關', '非常有偵探風範！做到「不確定不轉傳」，並用禮貌、理性的方法求證，你已經具備成熟數位公民的素養了！') : ''}
+              </div>
+            </div>
+
+            <div class="pt-4 flex flex-wrap items-center justify-between gap-3">
+              <button onclick="goToView('level4')" class="touch-target px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">
+                ← 上一關
+              </button>
+              <button id="l5-next-btn" onclick="goToView('final')" ${!passed ? 'disabled' : ''} class="touch-target px-6 py-3 rounded-xl font-bold text-white transition ${passed ? 'bg-[#F59E0B] text-slate-950 hover:bg-amber-600 cursor-pointer' : 'bg-slate-300 cursor-not-allowed'}">
+                前往最後總任務 🏆 →
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function checkLevel5(choice) {
+      const fb = document.getElementById('l5-feedback');
+      const nextBtn = document.getElementById('l5-next-btn');
+      if (choice === 'B') {
+        markLevelComplete(5);
+        fb.innerHTML = feedbackBox('success', '答對了！5 關全數完成！', '非常有偵探風範！做到「不確定不轉傳」，並用禮貌、理性的方法求證，你已經具備成熟數位公民的素養了！');
+        nextBtn.disabled = false;
+        nextBtn.className = 'touch-target px-6 py-3 rounded-xl font-bold text-slate-950 transition bg-[#F59E0B] hover:bg-amber-600 cursor-pointer';
+      } else {
+        fb.innerHTML = feedbackBox('hint', '再想想看！', '如果直接轉傳未經證實的停課消息，可能會讓同學白跑一趟或誤會；而直接罵人容易吵架。想想看，怎麼做既能確認真相又不傷和氣？');
+      }
+    }
+
+    // ==================== 最後總任務：製作查證小卡 ====================
+    function renderFinal() {
+      const c = state.cardData;
+      return `
+        <article class="space-y-6">
+          <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+              <span class="bg-amber-100 text-amber-900 font-bold text-sm px-3 py-1 rounded-full">🏆 最後總任務（預計 5 分鐘）</span>
+              <span class="text-sm text-teal-700 font-semibold">✔ 5 關特訓已完成</span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-[#1E3A8A]">實戰演練：製作我的網路訊息查證小卡</h2>
+
+            <div class="p-4 rounded-xl bg-slate-100 border border-slate-300 space-y-1">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">【模擬訊息案例】</div>
+              <p class="text-sm text-slate-700">發布帳號：健康生活小幫手（網址：<code class="bg-white px-1 rounded">health-tip-daily.com</code>）</p>
+              <p class="font-medium text-slate-900">
+                「驚爆！最新研究發現，每天早上喝一杯冰水會讓血管立刻結冰！台灣已經有上百人送醫！為了家人的健康，請立刻轉發到 5 個家庭群組！」
+              </p>
+            </div>
+
+            <form id="final-form" onsubmit="generateCard(event)" class="space-y-5">
+              <div>
+                <label for="detective-nick" class="block font-bold text-slate-800 mb-1">1. 偵探暱稱（限 10 字內）</label>
+                <input id="detective-nick" type="text" maxlength="10" required value="${escapeAttr(c.nickname)}" placeholder="例如：小宇偵探" class="w-full touch-target px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-[#1E3A8A] focus:outline-none" oninput="drawCertificatePreview()" />
+              </div>
+
+              <div>
+                <div class="font-bold text-slate-800 mb-2">2. 你抓出了哪些破綻？（至少勾選 2 項）</div>
+                <div class="space-y-2">
+                  ${[
+                    { id: 'c1', text: '使用「驚爆！」、「立刻轉發」等製造恐慌的標題黨字眼' },
+                    { id: 'c2', text: '網址是 .com 一般網站，不是 .gov.tw 官方醫療衛生機構' },
+                    { id: 'c3', text: '「血管立刻結冰」違反常識且未列出研究機構名稱' }
+                  ].map(item => `
+                    <label class="flex items-start gap-3 touch-target p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+                      <input type="checkbox" name="clues" value="${item.text}" ${c.clues.includes(item.text) ? 'checked' : ''} class="mt-1 w-5 h-5" onchange="drawCertificatePreview()" />
+                      <span class="text-sm sm:text-base">${item.text}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div>
+                <div class="font-bold text-slate-800 mb-2">3. 我的查證行動</div>
+                <div class="space-y-2">
+                  <label class="flex items-center gap-3 touch-target p-3 rounded-xl border border-slate-200 cursor-pointer">
+                    <input type="radio" name="action" value="直接轉傳給爸媽" ${c.action === '直接轉傳給爸媽' ? 'checked' : ''} class="w-5 h-5" onchange="drawCertificatePreview()" />
+                    <span>直接轉傳給爸媽，寧可信其有</span>
+                  </label>
+                  <label class="flex items-center gap-3 touch-target p-3 rounded-xl border border-slate-200 cursor-pointer">
+                    <input type="radio" name="action" value="先不轉傳並搜尋事實查核" required ${c.action === '先不轉傳並搜尋事實查核' ? 'checked' : ''} class="w-5 h-5" onchange="drawCertificatePreview()" />
+                    <span>先不轉傳，並上網搜尋「喝冰水 血管結冰 事實查核」</span>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label for="reminder-text" class="block font-bold text-slate-800 mb-1">4. 給親友的一句提醒</label>
+                <input id="reminder-text" type="text" maxlength="60" required value="${escapeAttr(c.reminder)}" placeholder="例如：這則說法太誇張且來源不明，我查證過是假的，大家不用擔心喔！" class="w-full touch-target px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-[#1E3A8A] focus:outline-none" oninput="drawCertificatePreview()" />
+              </div>
+
+              <div class="flex flex-wrap gap-3">
+                <button type="submit" class="touch-target bg-[#0D9488] hover:bg-teal-700 text-white font-bold px-6 py-3 rounded-xl shadow">
+                  ✨ 更新並生成查證小卡
+                </button>
+                <button type="button" onclick="downloadCardPNG()" class="touch-target bg-[#1E3A8A] hover:bg-blue-900 text-white font-bold px-6 py-3 rounded-xl shadow">
+                  ⬇ 下載 PNG 小卡圖片
+                </button>
+              </div>
+            </form>
+
+            <div id="final-feedback"></div>
+
+            <!-- 即時查證小卡預覽 Canvas -->
+            <div class="pt-4 border-t border-slate-200">
+              <h3 class="font-bold text-lg text-[#1E3A8A] mb-3">🎖️ 我的網路訊息查證小卡預覽</h3>
+              <canvas id="certificate-canvas" width="760" height="420" class="w-full h-auto rounded-2xl border-2 border-amber-400 shadow-md bg-white"></canvas>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function escapeAttr(str) {
+      return (str || '').replace(/"/g, '&quot;');
+    }
+
+    function collectFormValues() {
+      const nickname = (document.getElementById('detective-nick')?.value || '').trim();
+      const clues = Array.from(document.querySelectorAll('input[name="clues"]:checked')).map(el => el.value);
+      const action = document.querySelector('input[name="action"]:checked')?.value || '';
+      const reminder = (document.getElementById('reminder-text')?.value || '').trim();
+      state.cardData = { nickname, clues, action, reminder };
+      saveState();
+      return { nickname, clues, action, reminder };
+    }
+
+    function generateCard(e) {
+      e.preventDefault();
+      const data = collectFormValues();
+      const fb = document.getElementById('final-feedback');
+      if (data.clues.length < 2) {
+        fb.innerHTML = feedbackBox('hint', '請至少勾選 2 項破綻', '再仔細看看這則訊息的標題、網址和內容，至少勾選 2 項破綻再生成小卡喔！');
+        return;
+      }
+      if (data.action !== '先不轉傳並搜尋事實查核') {
+        fb.innerHTML = feedbackBox('hint', '查證行動再想一下！', '如果直接轉傳未查證的誇張訊息，可能會讓家人緊張。選擇「先不轉傳，並上網搜尋事實查核」才是真偵探的做法！');
+        return;
+      }
+      drawCertificatePreview();
+      fb.innerHTML = feedbackBox('success', '恭喜獲得「認證小偵探徽章」！', '你的專屬查證小卡已生成！可以點擊「下載 PNG 小卡圖片」保存成果。');
+    }
+
+    function drawCertificatePreview() {
+      const canvas = document.getElementById('certificate-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const data = collectFormValues();
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 背景
+      const grad = ctx.createLinearGradient(0, 0, 760, 420);
+      grad.addColorStop(0, '#F8FAFC');
+      grad.addColorStop(1, '#EFF6FF');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 760, 420);
+
+      // 外框
+      ctx.strokeStyle = '#1E3A8A';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(14, 14, 732, 392);
+
+      // 頂部橫幅
+      ctx.fillStyle = '#1E3A8A';
+      ctx.fillRect(20, 20, 720, 74);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 26px "Noto Sans TC", sans-serif';
+      ctx.fillText('🏆 認證小偵探：網路訊息查證小卡', 42, 66);
+
+      // 徽章圓圈
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath();
+      ctx.arc(675, 210, 48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('查證達人', 675, 206);
+      ctx.font = '13px "Noto Sans TC", sans-serif';
+      ctx.fillText('六年級特訓', 675, 226);
+      ctx.textAlign = 'left';
+
+      // 內容文字
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 20px "Noto Sans TC", sans-serif';
+      ctx.fillText(`偵探暱稱：${data.nickname || '（尚未填寫）'}`, 44, 132);
+
+      ctx.fillStyle = '#0D9488';
+      ctx.font = 'bold 18px "Noto Sans TC", sans-serif';
+      ctx.fillText(`已抓出破綻（${data.clues.length} 項）：`, 44, 172);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = '15px "Noto Sans TC", sans-serif';
+      const displayClues = data.clues.length ? data.clues.slice(0, 3) : ['尚未勾選破綻'];
+      displayClues.forEach((cl, idx) => {
+        ctx.fillText(`• ${cl.slice(0, 34)}${cl.length > 34 ? '...' : ''}`, 56, 200 + idx * 26);
+      });
+
+      ctx.fillStyle = '#1E3A8A';
+      ctx.font = 'bold 17px "Noto Sans TC", sans-serif';
+      ctx.fillText(`查證行動：${data.action || '尚未選擇'}`, 44, 292);
+
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 17px "Noto Sans TC", sans-serif';
+      ctx.fillText(`給親友的提醒：${data.reminder || '（尚未填寫）'}`, 44, 326);
+
+      const today = new Date().toLocaleDateString('zh-TW');
+      ctx.fillStyle = '#64748B';
+      ctx.font = '14px "Noto Sans TC", sans-serif';
+      ctx.fillText(`完成日期：${today}｜真假訊息大偵探自學網站`, 44, 376);
+    }
+
+    function downloadCardPNG() {
+      drawCertificatePreview();
+      const canvas = document.getElementById('certificate-canvas');
+      if (!canvas) return;
+      const link = document.createElement('a');
+      link.download = '網路訊息查證小卡.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // 初始化
+    loadState();
+    render();
+  </script>
+</body>
+</html>
